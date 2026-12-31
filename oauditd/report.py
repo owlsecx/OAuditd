@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .accepted import accepted_text
 from typing import Any, Dict, List, Optional
 
 from .audit import filter_findings
@@ -99,6 +100,7 @@ def render_report(rep: Dict[str, Any], min_sev: str = "info", show_pass: bool = 
         for i, x in enumerate(top, 1):
             print("  │ " + color(str(i) + ".", C.BOLD) + " " + sev_label(x["severity"]) + " " + x["title"])
     print()
+    print(accepted_text(rep), end="")
 
 
 def top_actions(rep: Dict[str, Any], n: int = 5) -> List[Dict[str, Any]]:

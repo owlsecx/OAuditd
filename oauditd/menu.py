@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from .interactive import module_compare
 import sys
 import time
 from typing import Callable, Dict
 
-from . import __website__
+from .identity import __website__
 from . import ui
 from .interactive import (module_about, module_catalogue, module_conf,
                           module_coverage, module_demo, module_full_audit,
@@ -25,6 +26,7 @@ _MENU_ITEMS = [
     ("8",  C.MAGENTA, "Remediation",         "generate 50-oauditd.rules"),
     ("9",  C.MAGENTA, "Check Catalogue",     "all checks with CIS/NIST/CWE"),
     ("10", C.BLUE,    "Demo Self-Test",      "weak vs hardened temp trees"),
+    ("C",  C.BLUE,    "Compare Reports",     "what is new, what was resolved"),
     ("S",  C.YELLOW,  "Settings",            "root, baseline, backlog, save dir ..."),
     ("A",  C.YELLOW,  "About",               "version & scoring model"),
     ("X",  C.RED,     "Exit",                ""),
@@ -41,6 +43,7 @@ _DISPATCH: Dict[str, Callable[[], None]] = {
     "8":  module_remediation,
     "9":  module_catalogue,
     "10": module_demo,
+    "C":  module_compare,
     "S":  module_settings,
     "A":  module_about,
 }

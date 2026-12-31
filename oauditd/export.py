@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from .accepted import accepted_text
+from .html_report import report_to_html
 import csv
 import hashlib
 import io
@@ -10,7 +12,7 @@ import re
 import textwrap
 from typing import Any, Callable, Dict, Tuple
 
-from . import __version__, __website__
+from .identity import __version__, __website__
 from .audit import filter_findings
 from .constants import CHECKS, SEVERITIES
 
@@ -55,7 +57,7 @@ def report_to_txt(rep: Dict[str, Any], min_sev: str = "info") -> str:
         for s in f.get("suggest", [])[:12]:
             o.append("      " + s)
         o.append("    map: CIS " + f["cis"] + " | NIST " + f["nist"] + " | " + f["cwe"])
-    return "\n".join(o) + "\n"
+    return "\n".join(o) + "\n" + accepted_text(rep)
 
 
 def _md_esc(s: str) -> str:
@@ -104,7 +106,7 @@ def report_to_md(rep: Dict[str, Any], min_sev: str = "info") -> str:
             o.append("```")
             o.extend(f["suggest"])
             o.append("```")
-    return "\n".join(o) + "\n"
+    return "\n".join(o) + "\n" + accepted_text(rep, "md")
 
 
 def report_to_csv(rep: Dict[str, Any], min_sev: str = "info") -> str:
@@ -162,6 +164,7 @@ def report_to_sarif(rep: Dict[str, Any], min_sev: str = "info") -> str:
 EXPORTERS: Dict[str, Tuple[Callable[..., str], str]] = {
     "txt": (report_to_txt, ".txt"), "md": (report_to_md, ".md"), "json": (report_to_json, ".json"),
     "csv": (report_to_csv, ".csv"), "sarif": (report_to_sarif, ".sarif"),
+    "html": (report_to_html, ".html"),
 }
 
 

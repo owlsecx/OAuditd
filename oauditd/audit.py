@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from . import __version__
+from .identity import __version__
 from .checks import (check_arch, check_conf, check_conflicts, check_controls,
                      check_drift, check_parse, check_permissions, check_quality)
 from .config import CONFIG

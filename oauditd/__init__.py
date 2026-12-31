@@ -9,9 +9,4 @@
 # Website : owlsec.org
 # License : GPL-3.0
 
-__version__ = "1.0"
-__author__ = "khaled.s.haddad"
-__website__ = "owlsec.org"
-__license__ = "GPL-3.0"
-
-__all__ = ["__version__", "__author__", "__website__", "__license__"]
+from .identity import __all__, __author__, __license__, __version__, __website__

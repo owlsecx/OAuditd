@@ -12,6 +12,7 @@ _APP_DIR     = Path.home() / "OAuditd"
 _CONFIG_FILE = _APP_DIR / "config.json"
 
 _DEFAULT_CONFIG: Dict[str, Any] = {
+    "accept_file":      "",
     "root":            "/",
     "conf_path":       "/etc/audit/auditd.conf",
     "rules_dir":       "/etc/audit/rules.d",

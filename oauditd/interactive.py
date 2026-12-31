@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from .compare import DIFF_FORMATS, compare_reports, read_report, render_diff
+from .recognise import why_unknown
+from .accepted import load_accepted
+from .accepted import apply_accepted
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import __author__, __license__, __version__, __website__
+from .identity import __author__, __license__, __version__, __website__
 from .audit import audit, load_conf
 from .checks import (check_arch, check_conf, check_conflicts, check_parse,
                      check_quality)
@@ -26,11 +30,21 @@ from .util import under_root
 _LAST: Dict[str, Any] = {"report": None}
 
 
+def _without_accepted(rep: Dict[str, Any]) -> Dict[str, Any]:
+    """Leave out what the list of the settings accepts."""
+    if CONFIG.get("accept_file"):
+        try:
+            rep = apply_accepted(rep, load_accepted(CONFIG["accept_file"]))
+        except (OSError, ValueError) as e:
+            err("Accepted list not used: " + str(e))
+    return dict(rep, min_severity=CONFIG.get("min_severity", "info"))
+
+
 def _run_audit_ui(root: str, conf: Optional[str] = None, rules: Optional[str] = None,
                   baseline: Optional[str] = None) -> Dict[str, Any]:
     bl = baseline or CONFIG.get("baseline", "cis")
     info("Auditing root=" + root + "  baseline=" + bl.upper() + " (read-only)")
-    rep = audit(root, conf, rules, bl, progress=True)
+    rep = _without_accepted(audit(root, conf, rules, bl, progress=True))
     _LAST["report"] = rep
     ok("Audit finished in " + str(rep["stats"]["elapsed"]) + "s — " + str(len(rep["findings"]))
        + " checks evaluated")
@@ -64,6 +78,11 @@ def module_tree_audit() -> None:
         err("Not a directory: " + root); return
     conf = ask("auditd.conf override (blank = <root>/etc/audit/auditd.conf)", "") or None
     rules = ask("Rules file/dir override (blank = <root>/etc/audit/rules.d)", "") or None
+    for path in filter(None, (conf, rules)):
+        why = why_unknown(Path(path).expanduser())
+        if why:
+            err(f"Not graded: {path} ({why})")
+            return
     rep = _run_audit_ui(str(Path(root).expanduser()), conf, rules, _ask_baseline())
     render_report(rep, CONFIG.get("min_severity", "info"), CONFIG.get("show_pass", True))
     offer_export(rep)
@@ -180,6 +199,23 @@ def module_demo() -> None:
     from .demo import run_demo
     rc = run_demo(True)
     (ok if rc == 0 else err)("Self-test exit code " + str(rc))
+
+
+def module_compare() -> None:
+    print_header("Compare two reports")
+    info("Two JSON reports of OAuditd; a line that only moved is no difference.")
+    old = ask("Older report")
+    new = ask("Newer report") if old else ""
+    if not new:
+        err("No path entered.")
+        return
+    try:
+        diff = compare_reports(read_report(old), read_report(new))
+    except (OSError, ValueError) as e:
+        err(str(e))
+        return
+    render_diff(diff)
+    offer_save(DIFF_FORMATS["html"](diff), "oauditd-comparison.html")
 
 
 def module_settings() -> None:

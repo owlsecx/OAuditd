@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set
 
-from . import __version__
+from .identity import __version__
 from .config import CONFIG
 from .confspec import _int
 from .constants import CHECKS

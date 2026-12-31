@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from . import __author__, __version__, __website__
+from .identity import __author__, __version__, __website__
 
 
 class C:
